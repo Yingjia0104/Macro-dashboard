@@ -131,3 +131,10 @@ tr.event-high{background:#fff8e8}tr.event-high td:first-child{border-left:3px so
   .dashboard-home .narrative-story:nth-child(2),.dashboard-home .narrative-catalyst{padding-left:0;border-left:0;border-top:1px solid var(--line)}
   .dashboard-home .fed-card{grid-template-columns:1fr;gap:10px;padding:16px}
 }
+
+/* Shared dashboard title lockup */
+.top > div:first-child{min-width:0}
+.top .dashboard-title{display:flex;align-items:center;gap:10px;font-size:28px;font-weight:650;line-height:1.25;min-width:0}
+.top .dashboard-title img{display:block;flex:0 0 30px;width:30px;height:30px}
+.top .dashboard-title span{min-width:0;overflow-wrap:anywhere}
+@media(max-width:640px){.top .dashboard-title{gap:8px;font-size:22px}.top .dashboard-title img{flex-basis:24px;width:24px;height:24px}}
