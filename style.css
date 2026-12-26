@@ -32,3 +32,93 @@ tr.event-high{background:#fff8e8}tr.event-high td:first-child{border-left:3px so
 
 /* Keep chart labels and markers undistorted when cards resize. */
 .mini-chart{position:relative}.mini-chart .mini-plot{position:absolute;top:0;left:50px;width:calc(100% - 54px);height:46px;overflow:visible}.mini-chart-label{position:absolute;color:#718398;font-size:10px;line-height:12px;white-space:nowrap;font-variant-numeric:tabular-nums}.chart-high{top:0;left:0}.chart-low{top:34px;left:0}.chart-start{top:49px;left:50px}.chart-end{top:49px;right:4px}
+
+/* Home: quiet editorial surfaces and clear data hierarchy. */
+.dashboard-home{--bg:#f9fafc;--panel:#fff;--ink:#202d40;--muted:#667486;--line:#e1e7ee;--blue:#315f91;background:var(--bg)}
+.dashboard-home main{max-width:1420px;padding:32px 36px 56px}
+.dashboard-home .top{padding-bottom:25px;border-color:#dedfdd}
+.dashboard-home h1{font-size:29px;letter-spacing:-.025em;margin:5px 0 8px}
+.dashboard-home h2{font-size:20px;letter-spacing:-.01em}
+.dashboard-home .eyebrow{color:#858b95;font-size:10px;letter-spacing:.1em}
+.dashboard-home .section-head .eyebrow,.dashboard-home .event-banner .eyebrow{display:none}
+.dashboard-home .top p{font-size:13px}
+.dashboard-home .header-actions{gap:8px}
+.dashboard-home button,.dashboard-home .nav-link{border:1px solid #dddeda;border-radius:2px;background:#fff;color:#505b6b;padding:7px 12px;font-size:13px;font-weight:500}
+.dashboard-home button:hover,.dashboard-home .nav-link:hover{background:#f0f1ef;text-decoration:none}
+.dashboard-home section:not(.event-banner){margin-top:38px}
+.dashboard-home .section-head{align-items:baseline;margin-bottom:14px;padding-bottom:11px;border-bottom:1px solid #dcdedc}
+.dashboard-home .event-banner{margin-top:24px;padding:17px 20px;background:#f0f5fa;border:0;border-radius:0}
+.dashboard-home .event-banner h2{font-size:15px;margin:0 0 4px}
+.dashboard-home .countdown{color:#345b7e}
+.dashboard-home .panel,.dashboard-home .metric,.dashboard-home .macro-card{border:0;border-radius:0;box-shadow:none}
+.dashboard-home .market-grid,.dashboard-home .macro-grid,.dashboard-home .tv-core-grid{gap:1px;background:#e6e7e5}
+.dashboard-home .market-grid{background:#fff;gap:0}
+.dashboard-home .market-grid .metric{border-right:1px solid #e6e7e5;border-bottom:1px solid #e6e7e5}
+.dashboard-home .metric{padding:17px 19px;min-height:161px}
+.dashboard-home .metric h3,.dashboard-home .macro-card h3{font-size:13px;color:#586273;font-weight:600}
+.dashboard-home .value{font-size:26px;color:#273142}
+.dashboard-home .macro-card{padding:18px 19px}
+.dashboard-home .macro-line{border-color:#edecea}
+.dashboard-home .panel{padding:20px}
+.dashboard-home .tv-core-card{padding:16px 18px 4px}
+.dashboard-home .tv-core-head h3,.dashboard-home .tv-panel h3{font-size:14px;color:#414b5c}
+.dashboard-home .tv-feeds{gap:1px;background:#e6e7e5}
+.dashboard-home .narrative-panel{padding:22px}
+.dashboard-home .narrative-hero{padding:0 0 18px;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0}
+.dashboard-home .narrative-hero p{font-size:17px;color:#303b4c}
+.dashboard-home .narrative-story-grid,.dashboard-home .narrative-bottom-grid{gap:0;margin-top:0}
+.dashboard-home .narrative-story,.dashboard-home .narrative-drivers,.dashboard-home .narrative-catalyst{padding:18px 20px 18px 0;background:transparent;border:0;border-radius:0}
+.dashboard-home .narrative-story:nth-child(2),.dashboard-home .narrative-catalyst{padding-left:20px;border-left:1px solid var(--line)}
+.dashboard-home .narrative-bottom-grid{border-top:1px solid var(--line)}
+.dashboard-home .story-label{color:#858b95;letter-spacing:.06em}
+.dashboard-home .rates-daily{background:#f4f7fa;border:0;border-radius:0;padding:13px 15px}
+.dashboard-home .verify-item{background:#f6f8fa;border-radius:0}
+.dashboard-home .narrative-conflict{border-left:0;border-radius:0}
+.dashboard-home .regime-chips span,.dashboard-home .review-block{border-radius:0;background:#f4f7fa;color:#455c75}
+.dashboard-home tr.event-high{background:#f7f4ed}
+.dashboard-home tr.event-high td:first-child{border-left:0}
+.dashboard-home .event-priority{border-radius:0;background:#f0f1ef;color:#65717e}
+.dashboard-home .event-high .event-priority{background:#f0eadc;color:#8b7043}
+.dashboard-home a:focus-visible,.dashboard-home button:focus-visible{outline:2px solid #657b9b;outline-offset:2px}
+.dashboard-home .chart-range{display:grid;grid-template-columns:1fr auto;gap:2px 8px;margin:6px 0 0;color:#7b8490;font-size:10px}
+.dashboard-home .range-caption b{color:#49596b;font-weight:600;font-variant-numeric:tabular-nums}
+.dashboard-home .range-limit{text-align:right}
+.dashboard-home .chart-range input{grid-column:1 / -1;grid-row:2;width:100%;height:18px;margin:0;appearance:none;-webkit-appearance:none;background:transparent;cursor:pointer}
+.dashboard-home .chart-range input::-webkit-slider-runnable-track{height:2px;background:#d4d9dd;border-radius:1px}
+.dashboard-home .chart-range input::-webkit-slider-thumb{-webkit-appearance:none;width:11px;height:11px;margin-top:-4.5px;border:2px solid #63748a;border-radius:50%;background:#fff}
+.dashboard-home .chart-range input::-moz-range-track{height:2px;background:#d4d9dd;border-radius:1px}
+.dashboard-home .chart-range input::-moz-range-thumb{width:7px;height:7px;border:2px solid #63748a;border-radius:50%;background:#fff}
+.dashboard-home .chart-range input:focus-visible{outline:2px solid #657b9b;outline-offset:2px}
+.dashboard-home .chart-range input:disabled{opacity:.4;cursor:default}
+.dashboard-home #fedMarket{margin-bottom:10px}
+.dashboard-home .fed-card{display:grid;grid-template-columns:minmax(180px,1fr) minmax(240px,2fr);gap:28px;align-items:center;padding:19px 22px;background:#edf4fb}
+.dashboard-home .fed-card h3{font-size:14px;color:#485568}
+.dashboard-home .fed-card .value{font-size:28px}
+.dashboard-home .fed-card .quote-origin{font-size:12px;margin-top:7px}
+.dashboard-home .fed-history{min-width:0}
+.chart-navigator{margin-top:8px;min-width:0}
+.navigator-caption{display:flex;justify-content:space-between;gap:8px;color:#7a8592;font-size:10px;margin-bottom:4px}
+.navigator-track{height:28px;position:relative;background:#f2f6fa;overflow:visible}
+.navigator-track svg{position:absolute;inset:2px 0;width:100%;height:24px}
+.navigator-track svg path{fill:none;stroke:#aab8c3;stroke-width:1;vector-effect:non-scaling-stroke}
+.navigator-selection{position:absolute;top:0;bottom:0;background:rgba(100,121,141,.12);border-top:1px solid #8e9eac;border-bottom:1px solid #8e9eac;pointer-events:none}
+.navigator-track input[type=range]{position:absolute;inset:0;width:100%;height:28px;margin:0;padding:0;appearance:none;-webkit-appearance:none;background:transparent;pointer-events:none}
+.navigator-track input[type=range]::-webkit-slider-runnable-track{height:28px;background:transparent}
+.navigator-track input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:8px;height:28px;background:#fdfdfc;border:1px solid #8192a0;border-radius:1px;box-shadow:0 1px 2px #0002;pointer-events:auto;cursor:ew-resize}
+.navigator-track input[type=range]::-moz-range-track{height:28px;background:transparent}
+.navigator-track input[type=range]::-moz-range-thumb{width:6px;height:26px;background:#fdfdfc;border:1px solid #8192a0;border-radius:1px;pointer-events:auto;cursor:ew-resize}
+.navigator-track input:focus-visible{outline:2px solid #657b9b;outline-offset:3px}
+.navigator-empty{font-size:10px;color:#89929b;margin-top:8px}
+@media(max-width:650px){
+  .dashboard-home main{padding:22px 15px 42px}
+  .dashboard-home h1{font-size:25px}
+  .dashboard-home section:not(.event-banner){margin-top:31px}
+  .dashboard-home .section-head{align-items:start;gap:4px}
+  .dashboard-home .metric{padding:14px 12px}
+  .dashboard-home .metric .value{font-size:22px}
+  .dashboard-home .panel,.dashboard-home .narrative-panel{padding:16px}
+  .dashboard-home .tv-core-card{padding:14px 12px 4px}
+  .dashboard-home .narrative-story,.dashboard-home .narrative-drivers,.dashboard-home .narrative-catalyst{padding:15px 0}
+  .dashboard-home .narrative-story:nth-child(2),.dashboard-home .narrative-catalyst{padding-left:0;border-left:0;border-top:1px solid var(--line)}
+  .dashboard-home .fed-card{grid-template-columns:1fr;gap:10px;padding:16px}
+}
