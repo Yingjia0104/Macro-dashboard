@@ -24,6 +24,7 @@ function metadata(key, data) {
 export async function migrate(source, destination, apply = false) {
   if (source === destination) throw Error('R2 configuration required');
   const sourceFiles = await source.list('');
+  if (!sourceFiles.length) throw Error('No source files found; verify the legacy store');
   const stats = {sourceTotal: sourceFiles.length, destinationTotalBefore: 0,
     missing: 0, copied: 0, identical: 0, conflicts: [], excluded: [], files: []};
   for (const {pathname: key} of sourceFiles) {

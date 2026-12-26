@@ -79,6 +79,7 @@ test('migration validates every date before writing any file', async () => {
   await assert.rejects(migrate(source,memoryStore(destination),true),/Snapshot date mismatch/);
   assert.equal(destination.size,0);
   await assert.rejects(migrate(memoryStore(new Map([[report,Buffer.from('{"date":"2026-12-10"}')]])),memoryStore(destination)),/Report date mismatch/);
+  await assert.rejects(migrate(memoryStore(new Map()),memoryStore(destination)),/No source files found/);
 });
 
 test('daily report and collector APIs read back private objects with original overwrite rules', async t => {
