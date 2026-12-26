@@ -50,6 +50,23 @@ node --test tests/*.test.js
 
 ## 部署配置
 
-项目部署在 Vercel，配置见 `vercel.json`。历史归因和快照使用 Vercel Blob；相关环境变量包括 `BLOB_READ_WRITE_TOKEN`、`NARRATIVE_SECRET` 和 `CRON_SECRET`。密钥及本地环境文件不纳入 Git。
+项目部署在 Vercel，配置见 `vercel.json`。日报发布使用 `NARRATIVE_SECRET`，每日采集使用 `CRON_SECRET`。
+
+### Cloudflare R2 私有存储
+
+在 Cloudflare 创建默认地区、Standard 存储类型的私有桶，建议命名为 `macro-dashboard`。创建权限仅覆盖该桶的 Object Read & Write 凭据。在 Vercel 的 Production 环境保存以下四项，密钥仅供服务端使用。
+
+| 变量 | 值 |
+| --- | --- |
+| `R2_ACCOUNT_ID` | Cloudflare 账户的 32 位 ID |
+| `R2_BUCKET` | 存储桶名称 |
+| `R2_ACCESS_KEY_ID` | R2 的 Access Key ID |
+| `R2_SECRET_ACCESS_KEY` | R2 的 Secret Access Key |
+
+四项均未配置时沿用 Vercel Blob。配置不完整时接口返回 503，避免数据分散写入两个存储。四项齐全并重新部署后，日报与快照均使用 R2。日报按交易日保存，同日发布会更新记录。快照按采集时间保存，已有文件受到写入保护。上线前在目标桶验证读写和列举权限，上线后检查 `/api/archive` 的存储名称和 `/api/narrative` 的日报日期。
+
+### 迁移历史文件
+
+旧存储恢复读取后，在本地受信任的终端环境里同时提供以上四项及旧存储的 `BLOB_READ_WRITE_TOKEN`。先运行 `node scripts/migrate-r2.mjs` 核对待复制数量，再运行 `node scripts/migrate-r2.mjs --apply`。脚本仅复制符合命名规则的日报和快照，逐个回读核对内容，保留原始文件。重复执行时会跳过相同记录，列出同名但内容不同的文件供复核。迁移后再运行一次预检，确认缺失数为 0 并核对冲突文件。
 
 `api/collect.js`、`api/narrative.js` 和 `scripts/publish-narrative.mjs` 中引用了当前生产域名；部署到其他地址时需要一并调整。`api/fred-snapshot.json` 是数据源不可用时的历史备用快照，并非实时行情。

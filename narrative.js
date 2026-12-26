@@ -27,6 +27,15 @@ function ratesSummary(macro){
   if(records.length)render();
 }
 async function refreshRates(){try{let r=await fetch('/api/macro',{cache:'no-store',signal:AbortSignal.timeout(25000)});if(!r.ok)throw Error();ratesSummary(await r.json())}catch{$('narrativeRates').innerHTML=''}}
-async function readRecords(){try{let response=await fetch('/api/narrative',{cache:'no-store'});if(!response.ok)throw Error();let j=await response.json();records=j.records||[];render()}catch{$('narrativeStatus').textContent='归因记录暂不可用'}}
+async function readRecords(){try{let response=await fetch('/api/narrative?limit=14',{cache:'no-store'});if(!response.ok)throw Error();let j=await response.json();records=j.records||[];render()}catch{$('narrativeStatus').textContent='归因记录暂不可用'}}
 async function refreshNext(){try{let d=await (await fetch('/api/desk')).json();liveNext=(d.calendar?.events||[]).filter(x=>Date.parse(x.scheduledAt)>Date.now()&&/CPI \(|Nonfarm Payrolls|Personal Income and Outlays|FOMC Rate Decision/i.test(x.name)).sort((a,b)=>Date.parse(a.scheduledAt)-Date.parse(b.scheduledAt))[0]||null;if(records.length)render()}catch{}}
-readRecords();refreshRates();refreshNext();setInterval(readRecords,300000);setInterval(refreshRates,300000);setInterval(refreshNext,1800000);
+let lastRead=0;
+function refreshVisibleRecords(){
+  if(document.hidden || Date.now()-lastRead<300000)return;
+  lastRead=Date.now();
+  readRecords();
+}
+refreshVisibleRecords();
+document.addEventListener('visibilitychange',refreshVisibleRecords);
+setInterval(refreshVisibleRecords,300000);
+refreshRates();refreshNext();setInterval(refreshRates,300000);setInterval(refreshNext,1800000);
