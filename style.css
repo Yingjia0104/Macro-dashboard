@@ -91,11 +91,20 @@ tr.event-high{background:#fff8e8}tr.event-high td:first-child{border-left:3px so
 .dashboard-home .chart-range input:focus-visible{outline:2px solid #657b9b;outline-offset:2px}
 .dashboard-home .chart-range input:disabled{opacity:.4;cursor:default}
 .dashboard-home #fedMarket{margin-bottom:10px}
-.dashboard-home .fed-card{display:grid;grid-template-columns:minmax(180px,1fr) minmax(240px,2fr);gap:28px;align-items:center;padding:19px 22px;background:#edf4fb}
-.dashboard-home .fed-card h3{font-size:14px;color:#485568}
-.dashboard-home .fed-card .value{font-size:28px}
-.dashboard-home .fed-card .quote-origin{font-size:12px;margin-top:7px}
+.dashboard-home .fed-card{display:grid;grid-template-columns:minmax(320px,1fr) minmax(0,2fr);gap:clamp(24px,4vw,64px);align-items:center;padding:19px 22px;background:#edf4fb;font-variant-numeric:tabular-nums}
+.dashboard-home .fed-card h3{font-size:14px;color:#344c67}
+.fed-price{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 12px;margin:7px 0 10px;font-size:16px;font-weight:600}
+.fed-price strong{font-size:35px;line-height:1.25;letter-spacing:-.03em;color:#163e6b}
+.fed-comparisons>div{display:grid;grid-template-columns:5.5em 1fr auto;align-items:baseline;gap:6px;color:#405770;font-size:13px;line-height:1.95}
+.fed-comparisons b{font-weight:600}
+.fed-chart-title{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:3px 12px;margin-bottom:9px;font-size:12px;color:#455e78}
+.fed-history .mini-chart-label,.fed-history .navigator-caption{color:#4b627a;font-size:11px}
+.fed-history .navigator-track{background:#fff}
+.chart-mid{top:18px;left:0}
 .dashboard-home .fed-history{min-width:0}
+@media(min-width:1051px){.dashboard-home .market-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:800px){.dashboard-home .fed-card{grid-template-columns:1fr;gap:16px}.fed-comparisons{max-width:360px}}
+@media(max-width:390px){.fed-comparisons>div{font-size:12px;grid-template-columns:auto 1fr auto}.fed-price{font-size:14px}.fed-price strong{font-size:30px}}
 .chart-navigator{margin-top:8px;min-width:0}
 .navigator-caption{display:flex;justify-content:space-between;gap:8px;color:#7a8592;font-size:10px;margin-bottom:4px}
 .navigator-track{height:28px;position:relative;background:#f2f6fa;overflow:visible}
