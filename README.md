@@ -2,7 +2,7 @@
 
 一个面向个人投研的宏观与跨资产看板，包含核心行情、市场交易主线、宏观数据和经济日历，并提供黄金定价与进阶研究页面。
 
-在线地址：[宏观市场每日观察](https://macro-liquidity-dashboard.vercel.app/)
+在线地址：[宏观市场每日观察](https://macro-dashboard-yurichen.vercel.app/)。[原地址](https://macro-liquidity-dashboard.vercel.app/)继续可用。
 
 ## 运行与测试
 
@@ -67,6 +67,6 @@ node --test tests/*.test.js
 
 ### 迁移历史文件
 
-旧存储恢复读取后，在本地受信任的终端环境里同时提供以上四项及旧存储的 `BLOB_READ_WRITE_TOKEN`。先运行 `node scripts/migrate-r2.mjs` 核对待复制数量，再运行 `node scripts/migrate-r2.mjs --apply`。脚本仅复制符合命名规则的日报和快照，逐个回读核对内容，保留原始文件。重复执行时会跳过相同记录，列出同名但内容不同的文件供复核。迁移后再运行一次预检，确认缺失数为 0 并核对冲突文件。
+旧存储恢复读取后，在本地受信任的终端环境里同时提供以上四项及旧存储的 `BLOB_READ_WRITE_TOKEN`。先运行 `node scripts/migrate-r2.mjs`：报告逐项列出文件名、日期、字节数、相同或冲突状态，以及不符合命名规则、需要另行检查的文件。确认预检结果后，再运行 `node scripts/migrate-r2.mjs --apply`。脚本在写入前检查所有可迁移文件的 JSON 和内部日期，并对新复制的文件逐字节回读核对。旧文件保留；同名但内容不同的 R2 文件不会被覆盖，需逐项复核。迁移后重新预检，确认无缺失、已解释每项冲突和排除项，并检查每日快照连续性。
 
 `api/collect.js`、`api/narrative.js` 和 `scripts/publish-narrative.mjs` 中引用了当前生产域名；部署到其他地址时需要一并调整。`api/fred-snapshot.json` 是数据源不可用时的历史备用快照，并非实时行情。

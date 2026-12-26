@@ -46,19 +46,39 @@ function memoryStore(items) {
   };
 }
 test('migration previews, verifies, skips foreign files and preserves newer R2 data on rerun', async () => {
-  const a = Buffer.from('{"version":1}'), b = Buffer.from('{"version":2}');
-  const source = memoryStore(new Map([[snapshot,a],[report,a],['narratives/other.json',a]]));
+  const a = Buffer.from('{"date":"2026-12-11","version":1}');
+  const b = Buffer.from('{"date":"2026-12-11","version":2}');
+  const snap = Buffer.from('{"capturedAt":"2026-12-11T00:00:00.000Z"}');
+  const source = memoryStore(new Map([[snapshot,snap],[report,a],['narratives/other.json',a]]));
   const map = new Map([[report,b]]), dest = memoryStore(map);
   const preview = await migrate(source,dest);
   assert.equal(preview.missing,1);
   assert.equal(map.size,1);
-  assert.deepEqual(await migrate(source,dest,true), {missing:0,copied:1,identical:0,conflicts:[report]});
+  assert.deepEqual(preview.excluded,['narratives/other.json']);
+  assert.deepEqual(preview.conflicts,[report]);
+  assert.equal(preview.files.find(f=>f.key===snapshot).source.bytes,snap.length);
+  assert.equal(preview.files.find(f=>f.key===report).source.date,'2026-12-11');
+  const applied = await migrate(source,dest,true);
+  assert.equal(applied.copied,1);
+  assert.equal(applied.missing,0);
+  assert.equal(applied.files.find(f=>f.key===snapshot).result,'copied');
+  assert.deepEqual(applied.conflicts,[report]);
   assert.equal(map.get(report),b);
   assert.equal((await migrate(source,dest,true)).identical,1);
   assert.equal(map.size,2);
   const broken = memoryStore(new Map());
   broken.read = async () => b;
   await assert.rejects(migrate(source,broken,true), /Verification failed/);
+});
+
+test('migration validates every date before writing any file', async () => {
+  const valid=Buffer.from('{"date":"2026-12-11"}');
+  const invalid=Buffer.from('{"capturedAt":"2026-12-12T00:00:00Z"}');
+  const destination=new Map();
+  const source=memoryStore(new Map([[report,valid],[snapshot,invalid]]));
+  await assert.rejects(migrate(source,memoryStore(destination),true),/Snapshot date mismatch/);
+  assert.equal(destination.size,0);
+  await assert.rejects(migrate(memoryStore(new Map([[report,Buffer.from('{"date":"2026-12-10"}')]])),memoryStore(destination)),/Report date mismatch/);
 });
 
 test('daily report and collector APIs read back private objects with original overwrite rules', async t => {
