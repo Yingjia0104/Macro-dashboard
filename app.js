@@ -37,8 +37,17 @@ function fedCard() {
     const expected = complete ? entries.reduce((a,x)=>a+x.prob*x.bp,0) : NaN;
     const marketHikes = Object.entries(m.venues?.polymarket || {}).filter(([key,value])=>/^HIKE-\d+$/.test(key) && Number.isFinite(value)).sort((a,b)=>Number(a[0].slice(5))-Number(b[0].slice(5)));
     const shown = marketHikes.length ? marketHikes.map(([key,value])=>`加息 ${Number(key.slice(5))}${Number(key.slice(5)) >= 50 ? '+' : ''}bp ${percent(value*100)}`).join(' · ') : '暂无报价';
-    return {market:`<div class="fed-meeting-row"><strong>${esc(m.meeting)}</strong><span>${shown}</span></div>`, futures:`<div class="fed-meeting-row"><strong>${esc(m.meeting)}</strong><span>加息概率 <b>${Number.isFinite(probability)?percent(probability):'暂无报价'}</b></span><span>预期利率变化 <b>${Number.isFinite(expected)?sign(expected,1)+'bp':'暂无报价'}</b></span></div>`};
+    return {marketHikes, probability, expected, market:`<div class="fed-meeting-row"><strong>${esc(m.meeting)}</strong><span>${shown}</span></div>`, futures:`<div class="fed-meeting-row"><strong>${esc(m.meeting)}</strong><span>加息概率 <b>${Number.isFinite(probability)?percent(probability):'暂无报价'}</b></span><span>预期利率变化 <b>${Number.isFinite(expected)?sign(expected,1)+'bp':'暂无报价'}</b></span></div>`};
   });
+  const next = meetings[0];
+  const quarterPoint = next?.marketHikes.find(([key]) => key === 'HIKE-25');
+  const largerHikes = next?.marketHikes.filter(([key]) => Number(key.slice(5)) > 25) || [];
+  const marketSummary = quarterPoint?.[1] >= 0.5 && largerHikes.length && largerHikes.every(([, price]) => price < 0.1)
+    ? '下一次会议加息 25 个基点的报价超过五成，更大幅度加息的各档报价均低于一成。'
+    : quarterPoint ? `下一次会议加息 25 个基点的市场报价为 ${percent(quarterPoint[1] * 100)}。` : '下一次会议暂无加息 25 个基点的报价。';
+  const futuresSummary = Number.isFinite(next?.expected)
+    ? `期货定价显示，下一次会议加息概率为 ${percent(next.probability)}，加权利率变化为 ${sign(next.expected, 1)} 个基点。`
+    : '下一次会议暂无完整的期货定价。';
   return `<article class="metric fed-card">
     <div class="fed-summary">
       <h3>下一次 FOMC${meeting?' · '+esc(meeting)+'（美东）':''}</h3>
@@ -52,8 +61,8 @@ function fedCard() {
       ${spark(points,'FED25')}
     </div>
     <div class="fed-meetings"><div class="fed-sources">
-      <section class="fed-source"><h3>Polymarket · 各档加息报价</h3><p>各档为独立合约的市场报价，可能因交易价差而无法加总为 100%。</p><div class="fed-meeting-list">${meetings.map(x=>x.market).join('') || '暂无报价'}</div></section>
-      <section class="fed-source"><h3>联邦基金期货 · 模型隐含预期</h3><p>加息概率和按各档利率变化加权的预期幅度，基于期货隐含利率附近两档结果推算。</p><div class="fed-meeting-list">${meetings.map(x=>x.futures).join('') || '暂无报价'}</div></section>
+      <section class="fed-source"><h3>Polymarket · 各档加息报价</h3><p>${marketSummary}</p><div class="fed-meeting-list">${meetings.map(x=>x.market).join('') || '暂无报价'}</div></section>
+      <section class="fed-source"><h3>联邦基金期货 · 模型隐含预期</h3><p>${futuresSummary}</p><div class="fed-meeting-list">${meetings.map(x=>x.futures).join('') || '暂无报价'}</div></section>
     </div><p>数据由 <a href="https://predictionmarketspicks.com/tools/fed-rate-tracker" target="_blank" rel="noopener">PredictionMarketsPicks</a> 汇总，会议日期为美东时间。两组数据来自不同市场，价格和模型口径不同。</p></div>
   </article>`;
 }
@@ -68,7 +77,13 @@ function macroGroups(){const r=state.desk.reports||{},cpi=r.cpi||[],pce=r.pce||[
 function displayEvent(name){const pairs=[[/^Nonfarm Payrolls/,'美国非农就业报告'],[/^CPI \(/,'美国 CPI'],[/^Personal Income and Outlays/,'美国 PCE 及个人收入'],[/^FOMC Rate Decision/,'FOMC 利率决议'],[/^FOMC Summary/,'FOMC 经济预测摘要'],[/^JOLTS/,'JOLTS 职位空缺'],[/^Initial Jobless Claims/,'美国初请失业金人数'],[/^PPI \(/,'美国 PPI'],[/^Retail Sales/,'美国零售销售']];return pairs.find(([r])=>r.test(name))?.[1]||name}
 const coreEvent=/CPI \(|Nonfarm Payrolls|Personal Income and Outlays|FOMC Rate Decision|ISM|Michigan/i;
 function countdown(t){let n=Date.parse(t)-Date.now();if(n<=0)return '即将公布 / 等待更新';let m=Math.floor(n/60000),d=Math.floor(m/1440),h=Math.floor(m%1440/60);return `距公布 ${d}天 ${h}小时 ${m%60}分`}
-function eventBanner(){let e=(state.desk.calendar?.events||[]).filter(x=>coreEvent.test(x.name)&&Date.parse(x.scheduledAt)>Date.now()).sort((a,b)=>Date.parse(a.scheduledAt)-Date.parse(b.scheduledAt))[0];$('nextEvent').innerHTML=e?`<div><div class="eyebrow">NEXT RELEASE / 北京时间</div><h2>${esc(displayEvent(e.name))}</h2><p class="muted">${china(e.scheduledAt)} 北京 · ${esc(e.period||'观测期待定')}</p></div><div class="countdown">${countdown(e.scheduledAt)}</div>`:'<div><div class="eyebrow">NEXT RELEASE / 北京时间</div><h2>下一项重要事件</h2><p class="muted">日历暂无可验证的未来核心事件。</p></div>'}
+function eventPeriod(period) {
+  const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const match = /^(\w+) (\d{4})$/.exec(period?.trim() || '');
+  const month = match ? months.indexOf(match[1]) : -1;
+  return month >= 0 ? `数据所属月份：${match[2]} 年 ${month + 1} 月` : period || '观测期待定';
+}
+function eventBanner(){let e=(state.desk.calendar?.events||[]).filter(x=>coreEvent.test(x.name)&&Date.parse(x.scheduledAt)>Date.now()).sort((a,b)=>Date.parse(a.scheduledAt)-Date.parse(b.scheduledAt))[0];$('nextEvent').innerHTML=e?`<div><div class="eyebrow">NEXT RELEASE / 北京时间</div><h2>${esc(displayEvent(e.name))}</h2><p class="muted">公布：${china(e.scheduledAt)}（北京时间） · ${esc(eventPeriod(e.period))}</p></div><div class="countdown">${countdown(e.scheduledAt)}</div>`:'<div><div class="eyebrow">NEXT RELEASE / 北京时间</div><h2>下一项重要事件</h2><p class="muted">日历暂无可验证的未来核心事件。</p></div>'}
 function eventPriority(name){if(/FOMC Rate Decision|CPI \(|Nonfarm Payrolls|Personal Income and Outlays/i.test(name))return {level:'重点',className:'event-high'};if(/PPI \(|Retail Sales|ISM|Michigan|GDP|JOLTS|Initial Jobless/i.test(name))return {level:'关注',className:'event-medium'};return {level:'一般',className:''}}
 function calendar(){let events=(state.desk.calendar?.events||[]).filter(x=>Date.parse(x.scheduledAt)>=Date.now()-864e5).sort((a,b)=>Date.parse(a.scheduledAt)-Date.parse(b.scheduledAt)).slice(0,20);let rows=events.length?events.map(e=>{let p=eventPriority(e.name);return `<tr class="${p.className}"><td>${china(e.scheduledAt)}</td><td><span class="event-priority">${p.level}</span> ${esc(displayEvent(e.name))}<div class="meta">${esc(e.period||'')} ${esc(e.unit||'')}</div></td><td>${esc(e.previous??'N/A')}</td><td>N/A</td><td>${esc(e.actual??'N/A')}</td></tr>`}).join(''):'<tr><td colspan="5">日历暂不可用，请查看官方发布日程。</td></tr>';if(!events.some(e=>/ADP/i.test(e.name)))rows+='<tr><td>N/A</td><td><span class="event-priority">关注</span> <a href="https://adpemploymentreport.com/" target="_blank" rel="noopener">ADP 就业报告 · 官方日历</a></td><td>N/A</td><td>N/A</td><td>N/A</td></tr>';$('calendarRows').innerHTML=rows}
 async function get(path){const r=await fetch(path,{cache:'no-store',signal:AbortSignal.timeout(25000)});if(!r.ok)throw Error('HTTP '+r.status);return r.json()}
