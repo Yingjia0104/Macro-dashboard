@@ -167,3 +167,5 @@ tr.event-high{background:#fff8e8}tr.event-high td:first-child{border-left:3px so
 .dashboard-home .navigator-mode:hover{background:transparent;text-decoration:underline}
 
 table:has(#calendarRows) th:nth-child(2),#calendarRows td:nth-child(2){text-align:left}
+
+.dashboard-home #narrativeRates{margin:14px 0 0}.dashboard-home .rates-daily{margin:0;padding:16px 20px;background:#edf3f9;color:#344c67}.rates-daily-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.rates-daily-head strong{font-size:14px;color:#263e59}.rates-daily-head span{font-size:11px;color:#60748a}.rates-daily .rates-lead{font-size:15px;font-weight:650;color:#1c3f67;margin:7px 0 3px}.rates-daily p{line-height:1.6}.rates-daily .rates-context{margin-top:5px}.rates-daily .rates-context b{font-weight:600;margin-right:5px}.rates-daily a{font-size:11px}.dashboard-home #coreMarket{margin-top:10px}@media(max-width:650px){.dashboard-home .rates-daily{padding:14px}.rates-daily .rates-lead{font-size:14px}}
