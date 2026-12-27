@@ -25,3 +25,10 @@ test('policy section appears inside sources only for matching dates',async()=>{
   assert.ok(!renderRecord(base).includes('政策人物发言'));
   assert.ok(!renderRecord({...base,policyStatements:[{...statement,occurredAt:'2026-12-06T20:00:00Z'}]}).includes('政策人物发言'));
 });
+
+test('Treasury analysis requires a named HTTPS source and is optional',async()=>{
+  const {treasuryAnalysis}=await import('../lib/narrative.js');
+  assert.equal(treasuryAnalysis(undefined),undefined);
+  assert.deepEqual(treasuryAnalysis({text:'通胀数据推升利率预期',sourceName:'Reuters',sourceUrl:'https://example.com/article'}),{text:'通胀数据推升利率预期',sourceName:'Reuters',sourceUrl:'https://example.com/article'});
+  assert.throws(()=>treasuryAnalysis({text:'描述',sourceName:'来源',sourceUrl:'javascript:alert(1)'}));
+});

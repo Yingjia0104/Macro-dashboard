@@ -1,6 +1,6 @@
 import {renderRecord,e} from './narrative-view.js';
 import {splitRecentWeeks,weekLabel} from './narrative-weeks.js';
-import {presentRecord} from './narrative-editorial.js';
+import {presentRecord} from './narrative-editorial.js?v=20261227m';
 const $=x=>document.getElementById(x);
 let records=[],liveNext=null,latestRateDate=null,lastMacro=null;
 
@@ -27,8 +27,9 @@ function ratesSummary(macro){
   const spread=Math.round((maps[2].get(d)-maps[0].get(d))*100);
   const direction=curve>0?'收益率曲线走陡':curve<0?'收益率曲线趋平':'收益率曲线斜率持平';
   const spreadText=spread>0?`10Y 高于 2Y ${spread}bp`:spread<0?`10Y 低于 2Y ${Math.abs(spread)}bp`:'10Y 与 2Y 收益率相同';
-  const story=records.find(r=>r.date===d), theme=story?presentRecord(story).theme:'';
-  $('narrativeRates').innerHTML=`<div class="rates-daily"><div class="rates-daily-head"><strong>美债收益率 · 日度解读</strong><span>${e(d)} · 较 ${e(prior)}</span></div><p class="rates-lead">${e(direction)}，${e(spreadText)}。</p><p>${e(text)}；${e(shape)}。</p>${theme?`<p class="rates-context"><b>当日市场主线</b> ${e(theme)}</p>`:''}<a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve" target="_blank" rel="noopener">美国财政部收益率曲线 ↗</a></div>`;
+  const story=records.find(r=>r.date===d), analysis=story?presentRecord(story).treasuryAnalysis:null;
+  let newsUrl='';try{const u=new URL(analysis?.sourceUrl);if(u.protocol==='https:')newsUrl=u.href}catch{}
+  $('narrativeRates').innerHTML=`<div class="rates-daily"><div class="rates-daily-head"><strong>美债收益率 · 日度解读</strong><span>${e(d)} · 较 ${e(prior)}</span></div><p class="rates-lead">${e(direction)}，${e(spreadText)}。</p><p>${e(text)}；${e(shape)}。</p>${analysis?.text&&newsUrl?`<p class="rates-context"><b>利率市场关注</b> ${e(analysis.text)}</p><a href="${e(newsUrl)}" target="_blank" rel="noopener">${e(analysis.sourceName||'市场报道')} ↗</a><span class="rates-source-sep"> · </span>`:''}<a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve" target="_blank" rel="noopener">美国财政部收益率曲线 ↗</a></div>`;
   if(records.length)render();
 }
 async function refreshRates(){try{let r=await fetch('/api/macro',{cache:'no-store',signal:AbortSignal.timeout(25000)});if(!r.ok)throw Error();ratesSummary(await r.json())}catch{$('narrativeRates').innerHTML=''}}

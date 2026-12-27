@@ -1,5 +1,12 @@
 // Editorial corrections preserve the original saved research record and its snapshot.
 const corrections = {
+  '2026-12-24': {
+    treasuryAnalysis: {
+      text: '11 月 PCE 同比上涨 3.8%，高于市场预期的 3.7%，市场延续对美联储进一步加息的定价。10 年期美债收益率维持在 5% 上方。',
+      sourceName: 'Reuters · 12 月 23 日美债报道',
+      sourceUrl: 'https://www.fidelity.com/news/article/us-markets/202612231435RTRSNEWSCOMBINED_L6N47Y0T2_1',
+    },
+  },
   '2026-11-25': {
     theme: '持续通胀与美联储加息预期主导贵金属交易。',
     gold: '11 月 25 日亚洲早盘，黄金和白银走低。美联储鹰派信号强化了 12 月加息预期，压制贵金属。',
