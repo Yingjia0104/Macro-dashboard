@@ -173,3 +173,22 @@ table:has(#calendarRows) th:nth-child(2),#calendarRows td:nth-child(2){text-alig
 .dashboard-home .rates-daily{padding:14px 20px}.dashboard-home .rates-daily p{margin:0;color:#344c67;font-size:13px;line-height:1.7}@media(max-width:650px){.dashboard-home .rates-daily{padding:13px 14px}}
 
 .method-details{margin-top:12px;color:#64758a;font-size:12px}.method-details summary{cursor:pointer;color:#54708f}.method-details .footnote{margin-top:6px}.model-insights{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:650px){.model-insights{grid-template-columns:1fr}}
+/* Hierarchy for policy pricing and the Treasury commentary. */
+.dashboard-home .fed-card{background:#fff;align-items:stretch;column-gap:clamp(24px,3vw,44px);row-gap:22px}
+.dashboard-home .fed-summary{background:#f1f5f8;padding:18px 20px;min-width:0}
+.dashboard-home .fed-summary h3{color:#46566a}
+.dashboard-home .fed-price{margin:10px 0 12px;color:#263344}
+.dashboard-home .fed-price strong{color:#173c66;font-size:38px}
+.dashboard-home .fed-comparisons>div{color:#5d6d7f}
+.dashboard-home .fed-history{padding:4px 0;align-self:center}
+.dashboard-home .fed-history h3{color:#27394e}
+.dashboard-home .fed-history .navigator-track{background:#f3f6f8}
+.dashboard-home .fed-meetings{border-top:1px solid #e2e6e9;padding-top:18px}
+.dashboard-home .fed-source h3{color:#354459}
+.dashboard-home .fed-source p,.dashboard-home .fed-meetings>p{color:#6d7987}
+.dashboard-home .fed-meeting-row{border-color:#e9edf0;color:#566678}
+.dashboard-home .fed-meeting-row strong{color:#5a6879;font-weight:600}
+.dashboard-home .fed-meeting-row:first-child strong,.dashboard-home .fed-meeting-row:first-child b{color:#243c58}
+.dashboard-home .rates-daily{background:#f2f3f2}
+.dashboard-home .rates-daily p{color:#364251}
+@media(max-width:800px){.dashboard-home .fed-card{row-gap:16px}.dashboard-home .fed-summary{padding:16px 18px}.dashboard-home .fed-history{padding:0}.dashboard-home .fed-price strong{font-size:34px}}
