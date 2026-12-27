@@ -48,7 +48,24 @@ test('overview can switch between recent and full history without changing a rec
 test('Treasury charts omit weekend spacing but keep missing weekday observations visible',()=>{
   const weekend=spark([['2026-12-18',4],['2026-12-21',5],['2026-12-22',6]],'DGS2');
   assert.doesNotMatch(weekend,/stroke-dasharray/);
-  assert.match(weekend,/周末不占横轴/);
+  assert.match(weekend,/休市日不占横轴/);
   const missing=spark([['2026-12-21',4],['2026-12-23',5]],'DGS5');
+  assert.match(missing,/stroke-dasharray/);
+});
+
+
+test('Treasury holidays compress while real missing weekdays remain dashed',()=>{
+  const closed=spark([['2026-12-24',4],['2026-12-28',5]],'DGS10');
+  assert.doesNotMatch(closed,/stroke-dasharray/);
+  const absent=spark([['2026-12-22',4],['2026-12-24',5]],'DFII10');
+  assert.match(absent,/stroke-dasharray/);
+  const known=spark([['2026-07-02',4],['2026-07-03',5],['2026-07-06',6]],'T10YIE');
+  assert.doesNotMatch(known,/stroke-dasharray/);
+});
+
+test('gold silver ratio removes the weekend closure while keeping weekday data gaps',()=>{
+  const weekend=spark([['2026-12-18T22:00:00Z',80],['2026-12-21T00:00:00Z',81],['2026-12-21T01:00:00Z',82]],'RATIO');
+  assert.doesNotMatch(weekend,/stroke-dasharray/);
+  const missing=spark([['2026-12-22T01:00:00Z',80],['2026-12-22T02:00:00Z',81],['2026-12-22T03:00:00Z',81],['2026-12-22T04:00:00Z',81],['2026-12-22T12:00:00Z',82]],'OTHER');
   assert.match(missing,/stroke-dasharray/);
 });
