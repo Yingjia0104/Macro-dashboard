@@ -1,5 +1,5 @@
-import {delta,metalChange,fedPricing} from './logic.js?v=20261227e';
-import {spark} from './charts.js?v=20261227e';
+import {delta,metalChange,fedPricing} from './logic.js?v=20261227f';
+import {spark} from './charts.js?v=20261227f';
 import {consensus,published} from './consensus.js';
 import {alignedRatio,sessionReturn} from './lib/hourly-bars.js';
 const $=id=>document.getElementById(id),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -24,6 +24,21 @@ function fedCard() {
     const diff = change === 0 ? '持平' : sign(change,Number.isInteger(change*10)?1:2)+' 个百分点';
     return `<div>${label}<span title="${date(at)} UTC">${date(at.slice(5,10))} · ${percent(prior)}</span><b class="${classOf(change)}">${diff}</b></div>`;
   }).join('');
+  const meetings = (state.policy?.meetings || []).map(m => {
+    const f = m.venues?.futures || {};
+    const entries = Object.entries(f).map(([key,prob]) => {
+      const match = /^(HIKE|CUT)-(\d+)$/.exec(key);
+      return {key, prob, bp:key === 'HOLD' ? 0 : match ? Number(match[2]) * (match[1] === 'CUT' ? -1 : 1) : NaN};
+    }).filter(x => Number.isFinite(x.bp) && Number.isFinite(x.prob) && x.prob >= 0 && x.prob <= 1);
+    const sum = entries.reduce((a,x)=>a+x.prob,0);
+    const complete = entries.length >= 2 && Math.abs(sum-1) < 0.005;
+    const hikes = entries.filter(x=>x.bp>0);
+    const probability = complete ? hikes.reduce((a,x)=>a+x.prob,0)*100 : NaN;
+    const expected = complete ? entries.reduce((a,x)=>a+x.prob*x.bp,0) : NaN;
+    const marketHikes = Object.entries(m.venues?.polymarket || {}).filter(([key,value])=>/^HIKE-\d+$/.test(key) && Number.isFinite(value)).sort((a,b)=>Number(a[0].slice(5))-Number(b[0].slice(5)));
+    const shown = marketHikes.length ? marketHikes.map(([key,value])=>`加息 ${Number(key.slice(5))}${Number(key.slice(5)) >= 50 ? '+' : ''}bp ${percent(value*100)}`).join(' · ') : '暂无报价';
+    return `<div class="fed-meeting"><strong>${esc(m.meeting)}</strong><span>${shown}</span><span>加息概率 <b>${Number.isFinite(probability)?percent(probability):'暂无报价'}</b></span><span>预期利率变化 <b>${Number.isFinite(expected)?sign(expected,1)+'bp':'暂无报价'}</b></span></div>`;
+  }).join('');
   return `<article class="metric fed-card">
     <div class="fed-summary">
       <h3>下一次 FOMC${meeting?' · '+esc(meeting)+'（美东）':''}</h3>
@@ -36,6 +51,7 @@ function fedCard() {
       </div>
       ${spark(points,'FED25')}
     </div>
+    <div class="fed-meetings"><h3>未来会议 · 加息概率与预期幅度</h3><div class="fed-meeting-list">${meetings || '暂无报价'}</div><p>各档概率来自 Polymarket；加息概率及预期利率变化来自期货模型，两者为不同市场口径。期货模型按隐含利率附近两档结果推算概率，预期利率变化为各档幅度按概率加权。结果基于模型，含降息情形。数据由 PredictionMarketsPicks 汇总，日期为美东时间。</p></div>
   </article>`;
 }
 function market(){ $('fedMarket').innerHTML=fedCard(); $('coreMarket').innerHTML=dailyMetric('DGS2','2Y Treasury Yield',true,'%')+dailyMetric('DGS5','5Y Treasury Yield',true,'%')+dailyMetric('DGS10','10Y Treasury Yield',true,'%')+dailyMetric('DFII10','10Y TIPS Real Yield',true,'%')+dailyMetric('T10YIE','10Y Breakeven Inflation',true,'%')+ratioMetric()}
