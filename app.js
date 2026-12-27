@@ -1,5 +1,5 @@
-import {delta,metalChange,fedPricing} from './logic.js?v=20261227f';
-import {spark} from './charts.js?v=20261227f';
+import {delta,metalChange,fedPricing} from './logic.js?v=20261227g';
+import {spark} from './charts.js?v=20261227g';
 import {consensus,published} from './consensus.js';
 import {alignedRatio,sessionReturn} from './lib/hourly-bars.js';
 const $=id=>document.getElementById(id),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -37,8 +37,8 @@ function fedCard() {
     const expected = complete ? entries.reduce((a,x)=>a+x.prob*x.bp,0) : NaN;
     const marketHikes = Object.entries(m.venues?.polymarket || {}).filter(([key,value])=>/^HIKE-\d+$/.test(key) && Number.isFinite(value)).sort((a,b)=>Number(a[0].slice(5))-Number(b[0].slice(5)));
     const shown = marketHikes.length ? marketHikes.map(([key,value])=>`加息 ${Number(key.slice(5))}${Number(key.slice(5)) >= 50 ? '+' : ''}bp ${percent(value*100)}`).join(' · ') : '暂无报价';
-    return `<div class="fed-meeting"><strong>${esc(m.meeting)}</strong><span>${shown}</span><span>加息概率 <b>${Number.isFinite(probability)?percent(probability):'暂无报价'}</b></span><span>预期利率变化 <b>${Number.isFinite(expected)?sign(expected,1)+'bp':'暂无报价'}</b></span></div>`;
-  }).join('');
+    return {market:`<div class="fed-meeting-row"><strong>${esc(m.meeting)}</strong><span>${shown}</span></div>`, futures:`<div class="fed-meeting-row"><strong>${esc(m.meeting)}</strong><span>加息概率 <b>${Number.isFinite(probability)?percent(probability):'暂无报价'}</b></span><span>预期利率变化 <b>${Number.isFinite(expected)?sign(expected,1)+'bp':'暂无报价'}</b></span></div>`};
+  });
   return `<article class="metric fed-card">
     <div class="fed-summary">
       <h3>下一次 FOMC${meeting?' · '+esc(meeting)+'（美东）':''}</h3>
@@ -51,7 +51,10 @@ function fedCard() {
       </div>
       ${spark(points,'FED25')}
     </div>
-    <div class="fed-meetings"><h3>未来会议 · 加息概率与预期幅度</h3><div class="fed-meeting-list">${meetings || '暂无报价'}</div><p>各档概率来自 Polymarket；加息概率及预期利率变化来自期货模型，两者为不同市场口径。期货模型按隐含利率附近两档结果推算概率，预期利率变化为各档幅度按概率加权。结果基于模型，含降息情形。数据由 PredictionMarketsPicks 汇总，日期为美东时间。</p></div>
+    <div class="fed-meetings"><div class="fed-sources">
+      <section class="fed-source"><h3>Polymarket · 各档加息报价</h3><p>各档为独立合约的市场报价，可能因交易价差而无法加总为 100%。</p><div class="fed-meeting-list">${meetings.map(x=>x.market).join('') || '暂无报价'}</div></section>
+      <section class="fed-source"><h3>联邦基金期货 · 模型隐含预期</h3><p>加息概率和按各档利率变化加权的预期幅度，基于期货隐含利率附近两档结果推算。</p><div class="fed-meeting-list">${meetings.map(x=>x.futures).join('') || '暂无报价'}</div></section>
+    </div><p>数据由 <a href="https://predictionmarketspicks.com/tools/fed-rate-tracker" target="_blank" rel="noopener">PredictionMarketsPicks</a> 汇总，会议日期为美东时间。两组数据来自不同市场，价格和模型口径不同。</p></div>
   </article>`;
 }
 function market(){ $('fedMarket').innerHTML=fedCard(); $('coreMarket').innerHTML=dailyMetric('DGS2','2Y Treasury Yield',true,'%')+dailyMetric('DGS5','5Y Treasury Yield',true,'%')+dailyMetric('DGS10','10Y Treasury Yield',true,'%')+dailyMetric('DFII10','10Y TIPS Real Yield',true,'%')+dailyMetric('T10YIE','10Y Breakeven Inflation',true,'%')+ratioMetric()}
