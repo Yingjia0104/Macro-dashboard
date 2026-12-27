@@ -23,8 +23,9 @@ test('chart labels include the year across a year boundary and empty data stays 
   assert.match(spark([],'EMPTY'),/暂无可选区间/);
 });
 
-test('Fed chart defaults to ten days while short histories use their available span',()=>{
+test('Charts default to ten days while short histories use their available span',()=>{
   const points=Array.from({length:21},(_,i)=>[new Date(Date.UTC(2026,0,1+i)).toISOString(),i]);
   assert.match(spark(points,'FED25'),/data-range-label>10 天/);
+  assert.match(spark(points,'YIELD'),/data-range-label>10 天/);
   assert.match(spark(points.slice(0,5),'SHORT'),/data-range-label>4 天/);
 });
