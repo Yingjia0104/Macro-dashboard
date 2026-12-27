@@ -1,6 +1,6 @@
-import {renderRecord,e} from './narrative-view.js';
+import {renderRecord,e} from './narrative-view.js?v=20261227n';
 import {beijingDate,weekStart,shiftDate,weekLabel,groupWeeks} from './narrative-weeks.js';
-import {presentRecord} from './narrative-editorial.js';
+import {presentRecord} from './narrative-editorial.js?v=20261227n';
 const $=id=>document.getElementById(id);
 let records=[],before=shiftDate(weekStart(beijingDate()),-7),loading=false;
 function render(){

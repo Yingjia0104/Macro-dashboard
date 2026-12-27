@@ -2,7 +2,7 @@
 const corrections = {
   '2026-12-24': {
     treasuryAnalysis: {
-      text: '11 月 PCE 同比上涨 3.8%，高于市场预期的 3.7%，市场延续对美联储进一步加息的定价。10 年期美债收益率维持在 5% 上方。',
+      text: '通胀数据高于预期，市场延续对美联储进一步加息的定价。',
       sourceName: 'Reuters · 12 月 23 日美债报道',
       sourceUrl: 'https://www.fidelity.com/news/article/us-markets/202612231435RTRSNEWSCOMBINED_L6N47Y0T2_1',
     },
@@ -33,8 +33,13 @@ export function presentRecord(record) {
   const correction = corrections[record.date] || {};
   const result = {...record, ...correction};
   result.theme = finishedText(result.theme);
-  result.gold = finishedText(result.gold);
-  result.dollar = finishedText(result.dollar);
+  const notes=['报价为不同时间的盘中观察。','美元为盘中观察，收益率为财政部日度数据。','两种口径下，10 年期收益率的变动方向不同。'];
+  result.methodNotes=[];
+  for(const key of ['gold','dollar']){
+    let value=finishedText(result[key]);
+    for(const note of notes)if(value.includes(note)){result.methodNotes.push(note);value=value.replace(note,'').trim()}
+    result[key]=value.replaceAll('美国财政部日度平价收益率曲线显示','美国财政部数据显示');
+  }
   result.drivers = (result.drivers || []).map(finishedText).filter(Boolean);
   result.sources = [...(record.sources || []), ...(correction.additionalSources || [])];
   return result;

@@ -32,3 +32,11 @@ test('Treasury analysis requires a named HTTPS source and is optional',async()=>
   assert.deepEqual(treasuryAnalysis({text:'通胀数据推升利率预期',sourceName:'Reuters',sourceUrl:'https://example.com/article'}),{text:'通胀数据推升利率预期',sourceName:'Reuters',sourceUrl:'https://example.com/article'});
   assert.throws(()=>treasuryAnalysis({text:'描述',sourceName:'来源',sourceUrl:'javascript:alert(1)'}));
 });
+
+test('moves methodology notes out of market interpretation and keeps the original information accessible',async()=>{
+  const {presentRecord}=await import('../narrative-editorial.js');
+  const {renderRecord}=await import('../narrative-view.js');
+  const record={date:'2026-12-24',gold:'金价上涨。报价为不同时间的盘中观察。',dollar:'美元回落。美元为盘中观察，收益率为财政部日度数据。',theme:'市场关注通胀。',drivers:[],sources:[{name:'Reuters',title:'Market',url:'https://example.com',publishedAt:'2026-12-24T18:00:00Z'}]};
+  const view=presentRecord(record);assert.equal(view.gold,'金价上涨。');assert.equal(view.dollar,'美元回落。');assert.equal(view.methodNotes.length,2);
+  const html=renderRecord(record);const main=html.split('<details class="narrative-sources-detail">')[0];assert.doesNotMatch(main,/报价为不同时间|美元为盘中观察/);assert.match(html,/报价为不同时间的盘中观察/);
+});
